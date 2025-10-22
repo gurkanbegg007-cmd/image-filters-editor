@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bg-hide.com</title>
+<style>
+:root {
+    --accent: #007aff;
+    --accent2: #42c0ff;
+    --bg: #fff;
+}
+
+body {
+    margin:0;
+    font-family: 'Arial', sans-serif;
+    background: #f0f0f0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.editor-container {
+    display: flex;
+    max-width: 900px;
+    width: 95%;
+    background: var(--bg);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.image-area {
+    flex: 2;
+    background: #fafafa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    min-height: 400px;
+    border-right: 1px solid #eee;
+}
+
+.image-area img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 15px;
+    transition: all 0.5s ease;
+}
+
+.control-panel {
+    flex: 1;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.control-panel h2 {
+    margin:0;
+    margin-bottom:10px;
+    font-size:1.5em;
+    color:#333;
+}
+
+input[type="file"] {
+    padding: 10px;
+    border-radius: 10px;
+    border:1px solid #ccc;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+
+
+.filters button:hover {
+    opacity:0.85;
+}
+
+#download {
+    margin-top:auto;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    font-size:1em;
+    cursor:pointer;
+    background: linear-gradient(90deg, var(--accent), #42c0ff);
+    color:#fff;
+    transition:0.3s;
+}
+
+#download:hover {
+    opacity:0.85;
+}
+
+/* Responsive */
+@media(max-width:800px){
+    .editor-container{
+        flex-direction: column;
+    }
+    .image-area{
+        border-right:none;
+        border-bottom:1px solid #eee;
+        min-height:300px;
+    }
+}
+.filters button{
+}
+</style>
+</head>
+<body>
+<div class="editor-container">
+    <div class="image-area">
+        <img id="image" src="" alt="Yüklediğiniz Resim" style="display:none;">
+    </div>
+    <div class="control-panel">
+        <h2>Image Filter Editor</h2>
+        <input type="file" id="upload" accept="image/*">
+        <hr>
+        <span>Filters:</span>
+
+        <div class="filters">
+            <button data-filter="none">Original</button>
+            <button data-filter="grayscale(100%)">Grayscale</button>
+            <button data-filter="sepia(100%)">Sepia</button>
+            <button data-filter="blur(5px)">Blur</button>
+            <button data-filter="brightness(150%)">Bright</button>
+            <button data-filter="contrast(200%)">Contrast</button>
+            <button data-filter="hue-rotate(90deg)">Hue Rotate</button>
+            <button data-filter="invert(100%)">Invert</button>
+            <button data-filter="saturate(300%)">Saturate</button>
+            <button data-filter="opacity(50%)">Half Transparent</button>
+            <button data-filter="drop-shadow(16px 16px 20px gray)">Drop Shadow</button>
+            <button data-filter="brightness(50%)">Dark</button>
+            <button data-filter="contrast(50%)">Low Contrast</button>
+            <button data-filter="grayscale(50%)">Half Grayscale</button>
+            <button data-filter="sepia(50%)">Half Sepia</button>
+            <button data-filter="blur(2px)">Light Blur</button>
+            <button data-filter="brightness(120%)">Medium Bright</button>
+            <button data-filter="contrast(150%)">Medium Contrast</button>
+            <button data-filter="hue-rotate(180deg)">Hue Rotate 180°</button>
+            <button data-filter="invert(50%)">Half Invert</button>
+            <button data-filter="saturate(150%)">Medium Saturate</button>
+            <button data-filter="opacity(80%)">Light Transparent</button>
+            
+        </div>
+        <hr>
+        <button id="download">İndir</button>
+    </div>
+</div>
+
+<script>
+const upload = document.getElementById('upload');
+const image = document.getElementById('image');
+const filterButtons = document.querySelectorAll('.filters button');
+const downloadBtn = document.getElementById('download');
+
+upload.addEventListener('change', function(){
+    const file = this.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+            image.src = e.target.result;
+            image.style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+filterButtons.forEach(btn => {
+    btn.addEventListener('click', function(){
+        const filter = this.dataset.filter;
+        image.style.filter = filter;
+    });
+});
+
+downloadBtn.addEventListener('click', function(){
+    if(!image.src) return alert("Önce bir resim yükleyin!");
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    ctx.filter = image.style.filter || 'none';
+    ctx.drawImage(image,0,0);
+    const link = document.createElement('a');
+    link.download = 'bg-hide.com.png';
+    link.href = canvas.toDataURL();
+    link.click();
+});
+</script>
+</body>
+</html>
